@@ -76,6 +76,9 @@ def create(floors, settings: Settings) -> adsk.fusion.CustomFeature:
     design = adsk.fusion.Design.cast(app.activeProduct)
     tool = _tool(floors, settings.layer_height, settings.angle, settings.layers, settings.reference)
 
+    if design.designType == adsk.fusion.DesignTypes.DirectDesignType:
+        return _create_direct(component, body, tool)
+
     base = component.features.baseFeatures.add()
     base.startEdit()
     component.bRepBodies.add(tool, base)
@@ -111,6 +114,22 @@ def create(floors, settings: Settings) -> adsk.fusion.CustomFeature:
     if design.timeline.markerPosition < design.timeline.count:
         design.timeline.moveToEnd()
     return feature
+
+
+def _create_direct(component, body, tool):
+    """Direct modeling (no design history): cut the tool body from the part right away.
+
+    There is no timeline, so no custom feature: the result is a plain cut that cannot
+    be edited later. Returns None.
+    """
+    tool_body = component.bRepBodies.add(tool)
+    tools = adsk.core.ObjectCollection.create()
+    tools.add(tool_body)
+    combine_input = component.features.combineFeatures.createInput(body, tools)
+    combine_input.operation = adsk.fusion.FeatureOperations.CutFeatureOperation
+    combine_input.isKeepToolBodies = False
+    component.features.combineFeatures.add(combine_input)
+    return None
 
 
 def update(feature: adsk.fusion.CustomFeature, floors, settings: Settings):

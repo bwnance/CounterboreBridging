@@ -45,6 +45,7 @@ To change it later, double-click the feature in the timeline, or edit its parame
 
 - The feature uses Fusion's Custom Feature API, which Autodesk still marks as a preview. It has been reliable in testing, but a future Fusion update could change its behaviour.
 - The counterbore walls should be perpendicular to the floor.
+- In designs without design history (direct modeling), the bridges are cut right away as a plain combine instead of a Counterbore Bridge feature, so they cannot be edited afterwards.
 - If the add-in is not loaded, Fusion keeps the existing geometry but cannot recompute the feature, and shows a warning on it.
 - If a counterbore changes too much upstream (for example, it is moved to another place), the feature can no longer find it and turns red. Double-click it and select the floor again.
 
